@@ -32,25 +32,30 @@ async function carregarAvaliacoes() {
                 </div>
 
                 <div class="card-conteudo">
+                    <h2>${avaliacao.nomeItem}</h2>
+
                     <div class="card-topo">
                         <span class="categoria-review">${avaliacao.categoria}</span>
                         <span class="nota-review">★ ${avaliacao.estrelas}/5</span>
                     </div>
 
-                    <h2>${avaliacao.nomeItem}</h2>
-
                     <div class="card-rodape">
+                        
+                        <div class="votos-review">
+                            <div class="box-upvote">
+                                <button type="button" class="upvoteB"><img src="css/fotos/upvote.png" alt="Up Votes:" width="65px"></button>
+                                <p>${avaliacao.upvotes}</p>
+                            </div>
+
+                            <div class="box-downvote">
+                                <p>${avaliacao.downvotes}</p>
+                                <button type="button" class="downvoteB"><img src="css/fotos/downvote.png" alt="Down Votes:" width="65px"></button>
+                            </div>
+                        </div>
+
                         <span class="autor-review">
                             Publicado por ${avaliacao.nomeUsuario}
                         </span>
-
-                        <div class="votos-review">
-                            <button type="button" class="upvoteB">Up Votes:</button>
-                            <p>${avaliacao.upvotes}</p>
-
-                            <button type="button" class="downvoteB">Down Votes:</button>
-                            <p>${avaliacao.downvotes}</p>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -83,7 +88,7 @@ for (let i = 0; i < avaliacoes.length; i++) {
 }
     } catch (erro) {
         console.error(erro);
-        BaseAvaliacoes.innerHTML = "<p>Erro ao carregar avaliações.</p>";
+        
     }
 }
 

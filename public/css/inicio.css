@@ -5,19 +5,24 @@
 #avaliacoes {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-around;
     gap: 15px;
 }
 
 .card-avaliacao {
-    width: 220px;
-    background: #09366d;
-    border: 1px solid #e6e6e6;
-    border-radius: 5px;
+    width: 270px;
+    height: 330px;
+    background: linear-gradient(to right, rgb(10, 14, 90), rgb(6, 9, 79), rgb(14, 17, 86),rgb(10, 13, 81),rgb(6, 5, 75),rgb(10, 5, 87),rgb(10, 13, 81));
+    border: 3px solid #04001f;
+    border-radius: 15px;
+    padding: 20px;
+    font-family: cursive;
+    color: white;
 }
 
 .card-imagem {
-    height: 130px;
-    padding: 5px;
+    height: 170px;
+    margin-bottom: 5px;
 }
 
 .card-imagem img {
@@ -27,26 +32,69 @@
 }
 
 .card-conteudo {
-    padding: 12px;
+    padding: 5px;
 }
 
-.card-topo,
-.card-rodape {
+.card-conteudo h2 {
+    font-family: Titulos2;
+    color: rgb(255, 255, 158);
+}
+
+.card-topo {
     display: flex;
     justify-content: space-between;
 }
 
-.card-conteudo h2 {
-    margin: 10px 0;
-    font-size: 17px;
+.categoria-review {
+    font-size: larger;
 }
 
-.descricao-review {
-    font-size: 13px;
-    margin-bottom: 12px;
+.nota-review {
+    font-size: x-large;
 }
 
 .votos-review {
     display: flex;
-    gap: 10px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.box-upvote {
+    display: flex;
+    flex-direction: row;
+}
+
+.box-downvote {
+    display: flex;
+    flex-direction: row;
+}
+
+.box-upvote, .box-downvote {
+    display: flex;
+    place-items: center;
+}
+
+.box-upvote p {
+    color: rgb(255, 255, 141);
+    font-size: x-large;
+    font-family: Titulos;
+}
+
+.box-downvote p {
+    color: rgb(219, 108, 67);
+    font-size: x-large;
+    font-family: Titulos;
+}
+
+.box-upvote button, .box-downvote button {
+    transition: 0.1s;
+}
+
+.box-upvote button:active, .box-downvote button:active {
+    transform: scale(0.90);
+}
+
+.upvoteB, .downvoteB {
+    background: none;
+    border: none;
 }
