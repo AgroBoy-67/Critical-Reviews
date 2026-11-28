@@ -90,6 +90,90 @@ async function consultar(sql, valores = []) {
     }
 }
 
+
+// Upvote
+app.post("/api/upvote", requerLogin, async (req, res) => {
+    try {
+        const { id } = req.body;
+        const idUsuario = req.idUsuario;
+
+        const verificar = await consultar(
+            "SELECT tipo FROM Votos WHERE idUsuario = ? AND idReview = ?",
+            [idUsuario, id]
+        );
+        if (verificar.length > 0) {
+            if (verificar[0].tipo === "upvote") {
+                return res.status(400).json({ erro: "Você já deu upvote!" });
+            }
+            await consultar(
+                "UPDATE Votos SET tipo = 'upvote' WHERE idUsuario = ? AND idReview = ?",
+                [idUsuario, id]
+            );
+            await consultar(
+                "UPDATE Review SET downvotes = downvotes - 1, upvotes = upvotes + 1 WHERE id = ?",
+                [id]
+            );
+            return res.json({ mensagem: "Voto alterado para upvote!" });
+        }
+
+        await consultar(
+            "INSERT INTO Votos (idUsuario, idReview, tipo) VALUES (?, ?, 'upvote')",
+            [idUsuario, id]
+        );
+
+        await consultar(
+            "UPDATE Review SET upvotes = upvotes + 1 WHERE id = ?",
+            [id]
+        );
+
+        res.json({ mensagem: "Upvote registrado!" });
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: "Erro ao votar" });
+    }
+});
+
+// Downvote
+app.post("/api/downvote", requerLogin, async (req, res) => {
+    try {
+        const { id } = req.body;
+        const idUsuario = req.idUsuario;
+
+        const verificar = await consultar(
+            "SELECT tipo FROM Votos WHERE idUsuario = ? AND idReview = ?",
+            [idUsuario, id]
+        );
+        if (verificar.length > 0) {
+            if (verificar[0].tipo === "downvote") {
+                return res.status(400).json({ erro: "Você já deu downvote!" });
+            }
+            await consultar(
+                "UPDATE Votos SET tipo = 'downvote' WHERE idUsuario = ? AND idReview = ?",
+                [idUsuario, id]
+            );
+            await consultar(
+                "UPDATE Review SET upvotes = upvotes - 1, downvotes = downvotes + 1 WHERE id = ?",
+                [id]
+            );
+            return res.json({ mensagem: "Voto alterado para downvote!" });
+        }
+        await consultar(
+            "INSERT INTO Votos (idUsuario, idReview, tipo) VALUES (?, ?, 'downvote')",
+            [idUsuario, id]
+        );
+        await consultar(
+            "UPDATE Review SET downvotes = downvotes + 1 WHERE id = ?",
+            [id]
+        );
+
+        res.json({ mensagem: "downvote registrado!" });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: "Erro ao votar" });
+    }
+});
+
 //Cadastro
 app.post('/api/cadastro', async (req, res ) =>{
     try{
@@ -115,6 +199,7 @@ app.post('/api/cadastro', async (req, res ) =>{
             emailC.trim().toLowerCase(),
             senhaHash
             ])
+            login (res, {id: resultado.insertId})
         res.json({
             mensagem: 'Cadastro Realizado!',
             id: resultado.insertId
