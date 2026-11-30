@@ -96,3 +96,11 @@ if (FormLogin) {
         }
     });
 }
+
+async function verificarLogin() {
+    const resposta = await fetch("/api/logado");
+    if (resposta.ok) {
+        window.location.href = 'inicio.html'
+    }
+}
+verificarLogin(); 

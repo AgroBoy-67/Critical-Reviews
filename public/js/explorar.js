@@ -10,6 +10,23 @@ load();
 
 const BaseAvaliacoes = document.getElementById("avaliacoes");
 
+BaseAvaliacoes.innerHTML=`
+            <div id="avaliarInicio"
+                <div class="card-avaliacao">
+                    <br><br>
+                    <div class="card-imagem">
+                        <img src="css/fotos/Plus inicio.png" alt="imagem +">
+                    </div>
+                    <br>
+                    <div class="card-conteudo">
+                        <h2>Publique a sua opinião!</h2>
+                        <div class="card-rodape">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>`
+
 // Avaliações
 async function carregarAvaliacoes() {
     try {
@@ -25,41 +42,64 @@ async function carregarAvaliacoes() {
             return;
         }
 
-        BaseAvaliacoes.innerHTML = avaliacoes.map(avaliacao => `
-            <div class="card-avaliacao">
-                <div class="card-imagem">
-                    <img src="${avaliacao.fotoURL}" alt="Imagem de ${avaliacao.nomeItem}">
+BaseAvaliacoes.innerHTML = `
+            <a href="avaliar.html">
+                <div class="card-avaliacao">
+                    <br><br>
+                    <div class="card-imagem">
+                        <img src="css/fotos/Plus inicio.png" alt="imagem +">
+                    </div>
+                    <br>
+                    <div class="card-conteudo">
+                        <h2>Publique a sua opinião!</h2>
+                        <div class="card-rodape">
+                            
+                        </div>
+                    </div>
+                </div>
+            </a>
+`;
+
+avaliacoes.forEach(avaliacao => {
+    BaseAvaliacoes.innerHTML += `
+        <div class="card-avaliacao">
+            <div class="card-imagem">
+                <img src="${avaliacao.fotoURL}" alt="Imagem de ${avaliacao.nomeItem}">
+            </div>
+
+            <div class="card-conteudo">
+                <h2>${avaliacao.nomeItem}</h2>
+
+                <div class="card-topo">
+                    <span class="categoria-review">${avaliacao.categoria}</span>
+                    <span class="nota-review">★ ${avaliacao.estrelas}/5</span>
                 </div>
 
-                <div class="card-conteudo">
-                    <h2>${avaliacao.nomeItem}</h2>
-
-                    <div class="card-topo">
-                        <span class="categoria-review">${avaliacao.categoria}</span>
-                        <span class="nota-review">★ ${avaliacao.estrelas}/5</span>
-                    </div>
-
-                    <div class="card-rodape">
-                        
-                        <div class="votos-review">
-                            <div class="box-upvote">
-                                <button type="button" class="upvoteB"><img src="css/fotos/upvote.png" alt="Up Votes:" width="65px"></button>
-                                <p>${avaliacao.upvotes}</p>
-                            </div>
-
-                            <div class="box-downvote">
-                                <p>${avaliacao.downvotes}</p>
-                                <button type="button" class="downvoteB"><img src="css/fotos/downvote.png" alt="Down Votes:" width="65px"></button>
-                            </div>
+                <div class="card-rodape">
+                    <div class="votos-review">
+                        <div class="box-upvote">
+                            <button type="button" class="upvoteB">
+                                <img src="css/fotos/upvote.png" width="65px">
+                            </button>
+                            <p>${avaliacao.upvotes}</p>
                         </div>
 
-                        <span class="autor-review">
-                            Publicado por ${avaliacao.nomeUsuario}
-                        </span>
+                        <div class="box-downvote">
+                            <p>${avaliacao.downvotes}</p>
+                            <button type="button" class="downvoteB">
+                                <img src="css/fotos/downvote.png" width="65px">
+                            </button>
+                        </div>
                     </div>
+
+                    <span class="autor-review">
+                        Publicado por ${avaliacao.nomeUsuario}
+                    </span>
                 </div>
             </div>
-        `).join("");
+        </div>
+    `;
+});
 
         // Botões de votação
 const upvoteB = BaseAvaliacoes.querySelectorAll(".upvoteB");
@@ -93,3 +133,4 @@ for (let i = 0; i < avaliacoes.length; i++) {
 }
 
 carregarAvaliacoes();
+

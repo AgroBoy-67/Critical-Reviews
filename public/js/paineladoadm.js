@@ -57,7 +57,7 @@ function criarLinha(resultado) {
 }
 
 async function load() {
-    const resposta = await fetch("/api/logado");
+    const resposta = await fetch("/api/admin");
     if (!resposta.ok) {
         location.href = "index.html";
     }
@@ -67,11 +67,5 @@ load();
 
 const ButtonSair = document.getElementById("logoutButtonSairAdmin");
 ButtonSair.addEventListener("click", async () => {
-    try {
-        await fetch("/api/logout",{
-            method: "POST"
-        })
-    } finally {
-        location.href = "inicio.html"
-    }
+    location.href = "inicio.html"
 });

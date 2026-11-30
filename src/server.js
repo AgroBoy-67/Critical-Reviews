@@ -16,7 +16,7 @@ app.use(helmet());
 
 const upload = multer({storage: multer.memoryStorage()});
 
-const TEMPO_COOKIE = 15
+const TEMPO_COOKIE = 60 * 24 * 30
 
 const dbConfig = {
     host: process.env.DB_HOST,

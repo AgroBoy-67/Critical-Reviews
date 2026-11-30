@@ -2,11 +2,14 @@
     padding: 20px;
 }
 
+
+
 #avaliacoes {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-around;
-    gap: 15px;
+    justify-content: flex-start;
+    gap: 30px;
+    margin-left: 50px;
 }
 
 .card-avaliacao {
@@ -20,8 +23,14 @@
     color: white;
 }
 
+
+
 .card-imagem {
+    width: 100%;
     height: 170px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     margin-bottom: 5px;
 }
 
@@ -33,6 +42,11 @@
 
 .card-conteudo {
     padding: 5px;
+}
+
+.card-imagem :hover {
+transform: scale(1.05);
+transition: 0.3s;
 }
 
 .card-conteudo h2 {
