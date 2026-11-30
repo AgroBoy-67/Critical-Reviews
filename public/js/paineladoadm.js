@@ -45,7 +45,7 @@ function criarLinha(resultado) {
     }
     else {
         for (const usuario of resultado) {
-            exibirConsulta.innerHTML = `
+            exibirConsulta.innerHTML += `
                 <div class="res-consulta">
                     <p><b>ID:</b> ${usuario.id}</p>
                     <p><b>Nome:</b> ${usuario.nome}</p>
@@ -56,8 +56,16 @@ function criarLinha(resultado) {
     }
 }
 
+async function loadADM() {
+    const resposta = await fetch("/api/ADM");
+    if (!resposta.ok) {
+        location.href = "inicio.html";
+    }
+}
+loadADM();
+
 async function load() {
-    const resposta = await fetch("/api/admin");
+    const resposta = await fetch("/api/logado");
     if (!resposta.ok) {
         location.href = "index.html";
     }
@@ -66,6 +74,11 @@ load();
 
 
 const ButtonSair = document.getElementById("logoutButtonSairAdmin");
+
 ButtonSair.addEventListener("click", async () => {
-    location.href = "inicio.html"
+    await fetch("/api/logoutADM", {
+        method: "POST"
+    });
+    location.href = "inicio.html";
 });
+ 

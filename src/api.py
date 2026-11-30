@@ -36,7 +36,7 @@ def gerar_graficos():
     #-----------1-----------#
     nomes = [a["nome"] for a in avaliar]
     notas = [a["nota"] for a in avaliar]
-    axs[0].bar(nomes, notas, color="#345678")
+    axs[0].bar(nomes, notas, color="#1F77B4")
     axs[0].set_title("Nota das Avaliações", fontsize=14, fontweight="bold")
     axs[0].set_ylim(0,5)
     axs[0].set_ylabel("Nota")

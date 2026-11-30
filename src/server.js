@@ -42,14 +42,6 @@ const opcoesCookies = {
     maxAge: TEMPO_COOKIE * 60 * 1000
 }
 
-function login (res, usuario) {
-    const token = jwt.sign(
-        { sub: String(usuario.id)},
-        process.env.JWT_SECRET,
-        { expiresIn: `${TEMPO_COOKIE}m`}
-    )  
-    res.cookie("acess_token", token, opcoesCookies)
-}
 
 async function enviarCloudinary(arquivo) {
     return new Promise((resolve, reject) => {
@@ -67,12 +59,25 @@ async function enviarCloudinary(arquivo) {
     });
 }
 
-function admin (res, usuario) {
+function login (res, usuario) {
     const token = jwt.sign(
-        { sub: String(usuario.id)},
-        process.env.JWT_SECRET
+        { sub: String(usuario.id), cargo: 'user'
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: `${TEMPO_COOKIE}m`}
     )  
     res.cookie("acess_token", token, opcoesCookies)
+}
+
+
+function admin (res, usuario) {
+    const token = jwt.sign(
+        { sub: String(usuario.id), cargo: 'admin'
+
+        },
+        process.env.JWT_SECRET
+    )  
+    res.cookie("acess_tokenADM", token, opcoesCookies)
 }
 
 
@@ -334,6 +339,11 @@ app.get("/api/avaliacoes", async (req, res) => {
 app.post("/api/logout", (req, res) => {
     res.clearCookie("acess_token", opcoesCookies);
     res.json ({message: "Saiu da conta"})
+}) 
+
+app.post("/api/logoutADM", (req, res) => {
+    res.clearCookie("acess_tokenADM", opcoesCookies);
+    res.json ({message: "Admin saiu da conta"})
 })  
 
 //chat bot
@@ -410,6 +420,19 @@ app.get("/api/logado", requerLogin, async (req, res) => {
             return res.status(401).json({ erro: "Usuário não encontrado." });
         }
         res.json({ Usuario });
+    } catch (erro) {
+        res.status(500).json({ erro: "Erro interno do servidor." });
+    }
+});
+
+//Verificar se a pessoa é ADM
+app.get("/api/ADM", requerAdmin, async (req, res) => {
+    try {
+        const adm = await buscarADMID(req.idAdmin);
+        if (!adm) {
+            return res.status(401).json({ erro: "ADM não encontrado." });
+        }
+        res.json({ adm });
     } catch (erro) {
         res.status(500).json({ erro: "Erro interno do servidor." });
     }
@@ -563,6 +586,15 @@ async function buscarUsuarioID(id) {
     return resultado[0];
 }
 
+//funçoes fofos
+async function buscarADMID(id) {
+    const resultado = await consultar(
+        "SELECT * FROM ADM WHERE id = ?",
+        [id]
+    );
+    return resultado[0];
+}
+
 function requerLogin(req, res, next) {
     const token = req.cookies.acess_token;
 
@@ -573,6 +605,26 @@ function requerLogin(req, res, next) {
         const JwtVerificar = jwt.verify(token, process.env.JWT_SECRET);
         req.idUsuario = Number(JwtVerificar.sub);
         next();
+    } catch {
+        return res.status(401).json({ erro: "Faça login novamente." });
+    }
+}
+
+function requerAdmin(req, res, next) {
+    const token = req.cookies.acess_tokenADM;
+
+    if (!token) {
+        return res.status(401).json({ erro: "Faça login." });
+    }
+
+    try {
+        const JwtVerificar = jwt.verify(token, process.env.JWT_SECRET);
+        if (JwtVerificar.cargo !== "admin") {
+            return res.status(403).json({ erro: "Acesso negado." });
+        }
+        req.idAdmin = Number(JwtVerificar.sub);
+        next();
+
     } catch {
         return res.status(401).json({ erro: "Faça login novamente." });
     }
