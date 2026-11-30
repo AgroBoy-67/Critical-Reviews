@@ -27,6 +27,7 @@ BaseAvaliacoes.innerHTML=`
                 </div>
             </div>`
 
+
 // Avaliações
 async function carregarAvaliacoes() {
     try {
@@ -38,12 +39,15 @@ async function carregarAvaliacoes() {
         }
 
         if (avaliacoes.length === 0) {
-            BaseAvaliacoes.innerHTML = "<p>Nenhuma avaliação publicada ainda.</p>";
+            BaseAvaliacoes.innerHTML = "<p> class='nadaAvaliado'>Nenhuma Avaliação Publicada Ainda.</p>";
             return;
+        }
+        else{
+            BaseAvaliacoes.innerHTML = ""
         }
 
 BaseAvaliacoes.innerHTML = `
-            <a href="avaliar.html">
+            <a href="avaliar.html" id="card-mais">
                 <div class="card-avaliacao">
                     <br><br>
                     <div class="card-imagem">
@@ -53,7 +57,6 @@ BaseAvaliacoes.innerHTML = `
                     <div class="card-conteudo">
                         <h2>Publique a sua opinião!</h2>
                         <div class="card-rodape">
-                            
                         </div>
                     </div>
                 </div>
@@ -128,7 +131,6 @@ for (let i = 0; i < avaliacoes.length; i++) {
 }
     } catch (erro) {
         console.error(erro);
-        
     }
 }
 

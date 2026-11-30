@@ -336,6 +336,20 @@ app.get("/api/avaliacoes", async (req, res) => {
         });
     }
 });
+
+app.get("/api/avaliacoesSeu", requerLogin, async (req, res) => {
+    try {
+        const avaliacoes = await consultar(`
+        SELECT * FROM Review WHERE idUsuario = ?`, [req.idUsuario]);
+        res.json(avaliacoes);
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({
+            erro: "Erro ao buscar avaliações"
+        });
+    }
+})
+
 app.post("/api/logout", (req, res) => {
     res.clearCookie("acess_token", opcoesCookies);
     res.json ({message: "Saiu da conta"})
@@ -439,7 +453,7 @@ app.get("/api/ADM", requerAdmin, async (req, res) => {
 });
 
 //Consultas ADM
-app.get("/api/usuarios", async (req,res) => {
+app.get("/api/usuarios", requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
             "SELECT id,nome,email FROM Usuario"
@@ -454,7 +468,7 @@ app.get("/api/usuarios", async (req,res) => {
 })
 
 
-app.get("/api/usuariosID", async (req,res) => {
+app.get("/api/usuariosID", requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
             "SELECT id,nome,email FROM Usuario ORDER BY id"
@@ -469,7 +483,7 @@ app.get("/api/usuariosID", async (req,res) => {
 })
 
 
-app.get("/api/usuariosIDdesc", async (req,res) => {
+app.get("/api/usuariosIDdesc",requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
             "SELECT id,nome,email FROM Usuario ORDER BY id DESC"
@@ -483,7 +497,7 @@ app.get("/api/usuariosIDdesc", async (req,res) => {
     }
 })
 
-app.get("/api/usuariosAZ", async (req,res) => {
+app.get("/api/usuariosAZ",requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
             "SELECT id,nome,email FROM Usuario ORDER BY nome"
@@ -497,7 +511,7 @@ app.get("/api/usuariosAZ", async (req,res) => {
     }
 })
 
-app.get("/api/usuariosZA", async (req,res) => {
+app.get("/api/usuariosZA",requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
             "SELECT id,nome,email FROM Usuario ORDER BY nome DESC"
@@ -512,7 +526,7 @@ app.get("/api/usuariosZA", async (req,res) => {
 })
 
 
-app.get("/api/contar", async (req,res) => {
+app.get("/api/contar",requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
             "SELECT COUNT(*) AS total FROM Usuario"
@@ -574,6 +588,38 @@ app.put("/api/perfil", requerLogin, async (req,res) => {
     } catch (erro) {
         console.log(erro)
         res.status(500).json({ erro: "Erro ao mudar nome."})
+    }
+})
+
+//Alterar fotos
+const avataresCriticalReview = [
+    "css/fotos/semFoto.png",
+    "css/fotos/estrela cheia.png",
+    //colocar mais fotos...
+]
+ 
+app.put("/api/alterarFoto", requerLogin, async (req, res) => {
+    try {
+        const {avatar} = req.body
+ 
+        if (!avatar ||!avataresCriticalReview.includes(avatar)) {
+            return res.status(400).json({erro: "Não foi selecionada nenhuma foto"})
+        }
+        await consultar(`UPDATE Usuario SET avatar = ? WHERE id = ?`, [avatar, req.idUsuario])
+ 
+        res.json({mensagem: "Avatar atualizado", avatar})
+    } catch (erro) {
+        res.status(500).json({erro: "Erro ao atualizar a foto"})
+    }
+})
+ 
+app.get("/api/alterarFoto", requerLogin, async (req, res) => {
+    try {
+        const resultado = await consultar(`SELECT avatar FROM Usuario WHERE id = ?`, [req.idUsuario]);
+        return res.json(resultado[0]["avatar"]);
+    } catch (erro) {
+        console.log(erro)
+        res.status(500).json({erro: "Erro ao buscar as fotos"})
     }
 })
 

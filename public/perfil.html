@@ -6,12 +6,7 @@
     <title>Perfil</title>
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/perfil.css">
-</head>
-<body>
-    <video autoplay muted loop playsinline id="video-fundo">
-        <source src="css/fotos/CR.mp4" type="video/mp4">
-    </video>
-    <header class="header">
+<header class="header">
         <div class="divLogo">
             <a href="inicio.html"><img src="css/fotos/logo.png" alt="Logo" width="65px" class="logo"></a>
         </div>
@@ -22,27 +17,39 @@
             </div>
             <div>
                 <a href="avaliar.html" class="aDoNav" id="avaliarTXT">Avaliar</a>
-                <a href="avaliar.html"><img src="css/fotos/avaliar.png" width="65px" id="avaliarIMG"></a>
+                <a href="avaliar.html"><img src="css/fotos/escrever_avaliacao.png" width="65px" id="avaliarIMG"></a>
+            </div>
+            <div>
+                <a href="minhasAvaliacoes.html" class="aDoNav" id="avaliarTXT">Minhas Avaliações</a>
+                <a href="minhasAvaliacoes.html"><img src="css/fotos/avaliar.png" width="65px" id="avaliarIMG"></a>
             </div>
         </nav>
         <a href="perfil.html" class="perfil-header">
             <div class="divFoto">
                 <img src="css/fotos/semFoto.png" alt="Sem foto">
-                <p id="nomehead">Sem nome</p>
+                <p id="nomehead">Carregando...</p>
             </div>
         </a>
         <div class="divConfig">
             <a href="config.html" class="aDoNav"><img src="css/fotos/config.png" alt="Configurações" width="40px" class="engrenagem"></a>
         </div>
     </header>
-    <main class="main-perfil">
+ <main class="main-perfil">
         <div class="sec-perfil1">
             <div class="perfil-p1">
                 <div>
-                    <img src="css/fotos/semFoto.png" alt="Sem foto" width="300px">
+                    <img src="css/fotos/semFoto.png" alt="Sem foto" id="fotoPerfil" width="300px">
                 </div>
                 <div>
-                    <button>Mudar foto</button>
+                    <button type="button" id="ButtonAbrirMol">Mudar foto</button>
+                    <div id="modalFotosPerfil" style="display: none;">
+                        <img src="css/fotos/semFoto.png" class="tipoAvatar" alt="Imagemx">
+                        <img src="css/fotos/estrela cheia.png" class="tipoAvatar" alt="Imagemx">
+                        <!--Outras imagens a se colocar-->
+                        <img src="css/fotos/semFoto.png" class="tipoAvatar">
+                        <button type="button" id="buttonSairMol">Sair</button>
+                    </div>
+ 
                 </div>
             </div>
             <div class="perfil-p2">

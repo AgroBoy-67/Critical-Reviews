@@ -16,8 +16,26 @@ async function nome() {
     }
 }
 
-nome();
 
+async function carregarFoto() {
+    try {
+        const fotoPerfil = document.getElementById("fotoPerfil");
+        const fotoHeader = document.getElementById("fotoHeader");
+ 
+        const resposta = await fetch("/api/alterarFoto");
+        if (!resposta.ok) return;
+ 
+        const avatar = await resposta.json();
+        if (fotoPerfil && avatar) fotoPerfil.src = avatar;
+        if (fotoHeader && avatar) fotoHeader.src = avatar;
+    } catch (erro) {
+        alert(erro.message);
+    }
+}
+carregarFoto()
+ 
+nome();
+ 
 async function load() {
     const resposta = await fetch("/api/logado");
     if (!resposta.ok) {

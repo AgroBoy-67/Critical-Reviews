@@ -1,15 +1,18 @@
-#Mostrareviews {
+#Mostrareviews, #MostrareviewSEU {
     padding: 20px;
 }
 
+.nadaAvaliado{
+    font-family: Titulos;
+    color: rgb(255, 255, 158);
+    text-align: center;
+}
 
-
-#avaliacoes {
+#avaliacoes, #avaliacoesSEU {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 30px;
-    margin-left: 50px;
 }
 
 .card-avaliacao {
@@ -111,4 +114,15 @@ transition: 0.3s;
 .upvoteB, .downvoteB {
     background: none;
     border: none;
+}
+
+@media (max-width: 1024px) {
+
+    #avaliacoes, #avaliacoesSEU {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+}
+
 }

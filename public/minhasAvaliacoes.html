@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MinhasAvaliações</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <video autoplay muted loop playsinline id="video-fundo">
+        <source src="css/fotos/CR.mp4" type="video/mp4">
+    </video>
+</head>
+<body>
+<header class="header">
+        <div class="divLogo">
+            <a href="inicio.html"><img src="css/fotos/logo.png" alt="Logo" width="65px" class="logo"></a>
+        </div>
+        <nav class="nav">
+            <div>
+                <a href="inicio.html" class="aDoNav" id="logoTXT">Inicio</a>
+                <a href="inicio.html"><img src="css/fotos/inicio.png" width="65px" id="logoIMG"></a>
+            </div>
+            <div>
+                <a href="avaliar.html" class="aDoNav" id="avaliarTXT">Avaliar</a>
+                <a href="avaliar.html"><img src="css/fotos/escrever_avaliacao.png" width="65px" id="avaliarIMG"></a>
+            </div>
+            <div>
+                <a href="minhasAvaliacoes.html" class="aDoNav" id="avaliarTXT">Minhas Avaliações</a>
+                <a href="minhasAvaliacoes.html"><img src="css/fotos/avaliar.png" width="65px" id="avaliarIMG"></a>
+            </div>
+        </nav>
+        <a href="perfil.html" class="perfil-header">
+            <div class="divFoto">
+                <img src="css/fotos/semFoto.png" alt="Sem foto">
+                <p id="nomehead">Carregando...</p>
+            </div>
+        </a>
+        <div class="divConfig">
+            <a href="config.html" class="aDoNav"><img src="css/fotos/config.png" alt="Configurações" width="40px" class="engrenagem"></a>
+        </div>
+    </header>
+    <main class="main">
+        <section id="MostrareviewSEU">
+            <div id="avaliacoesSEU">
+            </div>
+        </section>
+    </main>
+<script src="js/minhasAvaliacoes.js"></script>  
+<script src="js/global.js"></script>
+</body>
+</html>

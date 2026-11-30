@@ -8,6 +8,8 @@ create table Usuario (
     senhaHash varchar(100) not null
 );
 
+alter table Usuario add column avatar varchar(255) default 'css/fotos/semFoto.png';
+
 create table ADM (
 	id int auto_increment primary key,
 	email varchar(100) not null,
@@ -39,3 +41,17 @@ create table Historico (
     foreign key (idReview) references Review(id),
     foreign key (idUsuario) references Usuario(id)
 );
+
+create table Votos (
+    id int auto_increment primary key,
+    idUsuario int not null,
+    idReview int not null,
+    tipo enum('upvote', 'downvote') not null,
+    foreign key (idUsuario) references Usuario(id),
+    foreign key (idReview) references Review(id),
+    unique (idUsuario, idReview)
+);
+
+select * from Usuario;
+select * from Votos;
+select * from Review;

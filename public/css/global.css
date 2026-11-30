@@ -155,7 +155,7 @@ footer {
         width: 50px;
     }
 
-    #logoTXT, #avaliarTXT {
+    #logoTXT, #avaliarTXT, #card-mais {
         display: none;
     }
 
@@ -177,5 +177,12 @@ footer {
     .perfil-header {
         display: none;
     }
+
+    #avaliacoes, #avaliacoesSEU {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+}
 
 }
