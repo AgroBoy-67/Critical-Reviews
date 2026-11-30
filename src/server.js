@@ -594,9 +594,18 @@ app.put("/api/perfil", requerLogin, async (req,res) => {
 //Alterar fotos
 const avataresCriticalReview = [
     "css/fotos/semFoto.png",
-    "css/fotos/estrela cheia.png",
+    "css/fotos/foto_perfil_1.png",
+    "css/fotos/foto_perfil_2.png",
+    "css/fotos/foto_perfil_3.png",
+    "css/fotos/foto_perfil_4.png",
+    "css/fotos/foto_perfil_5.png",
+    "css/fotos/foto_perfil_6.png",
+    "css/fotos/foto_perfil_7.png",
+    "css/fotos/foto_perfil_8.png",
+    "css/fotos/foto_perfil_9.png",
+    "css/fotos/foto_perfil_10.png"
+];
     //colocar mais fotos...
-]
  
 app.put("/api/alterarFoto", requerLogin, async (req, res) => {
     try {

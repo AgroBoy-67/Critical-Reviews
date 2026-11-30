@@ -114,3 +114,5 @@ async function carregarFoto() {
         alert(erro.message);
     }
 }
+
+carregarFoto();

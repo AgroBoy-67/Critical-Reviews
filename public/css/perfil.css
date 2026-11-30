@@ -132,3 +132,59 @@
     }
 
  }
+
+
+/* Parte do modal (trocar a foto de perfil)*/
+#modalFotosPerfil {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    margin-top: 15px;
+    background: rgb(0, 0, 25);
+    border: 2px solid rgb(25, 25, 80);
+    border-radius: 15px;
+    max-width: 500px;
+}
+
+
+#modalFotosPerfil .tipoAvatar {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid rgb(30, 30, 80);
+    cursor: pointer;
+    transition: 0.2s;
+    margin: 0;
+}
+
+#modalFotosPerfil .tipoAvatar:hover {
+    transform: scale(1.1);
+    border-color: rgb(246, 205, 0);
+}
+
+
+#modalFotosPerfil #buttonSairMol {
+    width: auto;
+    padding: 10px 25px;
+    font-size: 16px;
+    margin: 10px;
+}
+
+
+.perfil-p1 > div > #ButtonAbrirMol {
+    width: 200px;
+    padding: 12px;
+    font-size: 18px;
+}
+
+
+#fotoPerfil {
+    width: 250px;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 50%;
+}
