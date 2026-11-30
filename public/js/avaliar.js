@@ -90,13 +90,26 @@ if (formEnviar) {
         }
 
         try {
+            buttonEnviar.disabled = true; // bglh de segurança
+
+            // DIMINUIR O TAMANHO DA FOTO ANTES DE ENVIA-LA
+            const fotoEscolhida = fotoForm.files[0]
+
+            const comprimirFoto = await imageCompression(fotoEscolhida, {
+                maxSizeMB: 0.3, // limita  aimagem pra ficar com no maximo 300 kerabytes    
+                maxWidthOrHeight: 1280,   // a largura maxima da imagem em pixels
+                initialQuality: 0.8,  // faz 80% da qualidade ( abaixo de 70% começa a aparecer uns borrão )
+                fileType: "image/webp", // muda pra .webp
+                useWebWorker: true, // necessario pra funcionar
+            })
+
             const dados = new FormData();
 
             dados.append("categoria", categoria)
             dados.append("nomeItem", nomeItem)
             dados.append("descricao", descricao)
             dados.append("estrelas", ras)
-            dados.append("imagem", fotoForm.files[0])
+            dados.append("imagem", comprimirFoto)
 
             const resposta = await fetch("/api/avaliacoes", {
                 method: "POST",
@@ -119,6 +132,8 @@ if (formEnviar) {
     } catch (erro) {
         console.log(erro)
         alert(erro.message)
-    }; 
+    } finally {
+        buttonEnviar.disabled = false // volta o botao que foi desabilitado no inicio
+    }
 })
 }

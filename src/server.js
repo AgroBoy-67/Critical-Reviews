@@ -14,7 +14,14 @@ app.use(express.static('public'))
 app.use(cookieParser());
 app.use(helmet());
 
-const upload = multer({storage: multer.memoryStorage()});
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 2 * 1024 * 1024 }, // limita o upload de imagens a 2MB
+    fileFilter: (req, file, cb) => {
+        const permitidos = ["image/jpeg", "image/png", "image/webp"]; // define os formatos aceitos
+        cb(null, permitidos.includes(file.mimetype));
+    }
+});
 
 const TEMPO_COOKIE = 60 * 24 * 30
 
@@ -47,7 +54,7 @@ async function enviarCloudinary(arquivo) {
     return new Promise((resolve, reject) => {
 
         const stream = cloudinary.uploader.upload_stream(
-            {folder: 'avaliacoes'},
+            {folder: 'avaliacoes', resource_type: 'image', allowed_formats: ['jpg', 'png', 'webp']},
             (erro, resultado) => {
                 if (erro) {
                     return reject(erro);
@@ -58,6 +65,13 @@ async function enviarCloudinary(arquivo) {
         stream.end(arquivo.buffer);
     });
 }
+
+app.use((erro, req, res, next) => {
+    if (erro instanceof multer.MulterError) {
+        return res.status(400).json({ erro: "Imagem muito grande (máximo 2 MB)." });
+    }
+    next(erro);
+}); // aviso de erro pra caso a imagem não de
 
 function login (res, usuario) {
     const token = jwt.sign(
