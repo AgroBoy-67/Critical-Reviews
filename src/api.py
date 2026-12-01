@@ -77,13 +77,16 @@ def gerar_graficos():
 @app.route("/chat", methods=["POST"])
 def chat():
     try:
-        dados = request.get_json()
+        dados = request.get_json(silent=True) or {}
         mensagem = dados.get("mensagem", "")
-        if len(mensagem) > 1000:
+        if not isinstance(mensagem, str) or not mensagem.strip():
+            return jsonify({"erro": "Digite uma mensagem válida"}), 400
+        if len(mensagem) > 666:
             return jsonify({"erro": "A mensagem é muito longa"}), 400
         resposta = responder(mensagem)
         return jsonify({"resposta": resposta})
-    except Exception:
+    except Exception as erro:
+        print(erro)
         return jsonify({"erro": "Erro no chatbot"}), 500
  
 
@@ -287,4 +290,4 @@ def responder(mensagem):
  
  
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5001, debug=False)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5001)), debug=False)

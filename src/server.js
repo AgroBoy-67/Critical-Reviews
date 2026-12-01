@@ -29,7 +29,7 @@ const dbConfig = {
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     port: process.env.DB_PORT,
-    password: '',
+    password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME
 }
 
@@ -49,6 +49,60 @@ const opcoesCookies = {
     maxAge: TEMPO_COOKIE * 60 * 1000
 }
 
+async function criarBanco() {
+    await db.execute(`
+    create table if not exists Usuario (
+	id int auto_increment primary key,
+    nome varchar(100) not null,
+    email varchar(100) not null unique,
+    senhaHash varchar(100) not null,
+    avatar varchar(255) default 'css/fotos/semFoto.png'
+    ) ENGINE=InnoDB;`)
+
+    await db.execute(`create table if not exists ADM (
+	id int auto_increment primary key,
+	email varchar(100) not null,
+    senhaHash varchar(100) not null
+    ) ENGINE = InnoDB;`)
+
+    await db.execute(`create table if not exists Review (
+    id int auto_increment primary key,
+    idUsuario int not null,
+    nomeItem varchar(100) not null,
+    categoria varchar(100) not null,
+    descricao varchar(500) not null,
+    estrelas int not null,
+    fotoURL varchar(500) not null,
+    upvotes int not null,
+    downvotes int not null,
+    fotoPublicId varchar(255),
+    foreign key (idUsuario) references Usuario(id)
+    ) ENGINE = InnoDB;`)
+
+    await db.execute(`create table if not exists Votos (
+    id int auto_increment primary key,
+    idUsuario int not null,
+    idReview int not null,
+    tipo enum('upvote', 'downvote') not null,
+    foreign key (idUsuario) references Usuario(id),
+    foreign key (idReview) references Review(id),
+    unique (idUsuario, idReview)
+    ) ENGINE = InnoDB;`) 
+    await iniciar()
+    }
+
+    async function iniciar() {
+    try {
+        const [ADM] = await db.execute("SELECT id FROM ADM WHERE email = ?", [process.env.ADMIN_EMAIL])
+        if (ADM.length === 0) {
+            const senhaHash = await bcrypt.hash(process.env.ADMIN_SENHA, 10)
+            await db.execute ("INSERT INTO ADM (email, senhaHash) VALUES (?,?) ", [process.env.ADMIN_EMAIL, senhaHash]);
+            console.log("Admin criado")
+        } 
+        } catch (erro) {
+    console.error("Erro ao inicializar o administrador:", erro);
+    throw erro;
+}}
 
 async function enviarCloudinary(arquivo) {
     return new Promise((resolve, reject) => {
@@ -66,12 +120,6 @@ async function enviarCloudinary(arquivo) {
     });
 }
 
-app.use((erro, req, res, next) => {
-    if (erro instanceof multer.MulterError) {
-        return res.status(400).json({ erro: "Imagem muito grande (máximo 2 MB)." });
-    }
-    next(erro);
-}); // aviso de erro pra caso a imagem não de
 
 function login (res, usuario) {
     const token = jwt.sign(
@@ -86,10 +134,9 @@ function login (res, usuario) {
 
 function admin (res, usuario) {
     const token = jwt.sign(
-        { sub: String(usuario.id), cargo: 'admin'
-
-        },
-        process.env.JWT_SECRET
+    { sub: String(usuario.id), cargo: 'admin' },
+    process.env.JWT_SECRET,
+    { expiresIn: `${TEMPO_COOKIE}m` }
     )  
     res.cookie("acess_tokenADM", token, opcoesCookies)
 }
@@ -273,21 +320,13 @@ app.post('/api/login', async (req, res) =>{
 
 
 //AvaliaçãoEnvio
-app.post('/api/avaliacoes', upload.single('imagem'), async (req, res) => {
+app.post('/api/avaliacoes', requerLogin, upload.single('imagem'), async (req, res) => {
     try{  
-        const token = req.cookies.acess_token
-        if (!token) {
-            return res.status(401).json({
-                erro: 'Faça login primeiro'
-            })}
-
+        const idUsuario = req.idUsuario;
         if (!req.file) {
             return res.status(400).json({
-                erro: 'Envie uma imagem'
-        })}
-
-        const dadosToken = jwt.verify(token, process.env.JWT_SECRET)
-        const idUsuario = dadosToken.sub
+                erro: "Envie uma imagem válida (JPG, PNG ou WEBP)."
+            })}
         const {categoria, nomeItem, descricao, estrelas} = req.body
         if(!categoria || !nomeItem || !descricao || Number(estrelas) === 0){
             return res.status(400).json({erro: 'Preencha todos os campos'})
@@ -306,13 +345,18 @@ app.post('/api/avaliacoes', upload.single('imagem'), async (req, res) => {
 
         const resultadoCloudinary = await enviarCloudinary(req.file);
         const fotoURL = resultadoCloudinary.secure_url;
+        const fotoPublicId = resultadoCloudinary.public_id;
         let upvotes = 0
         let downvotes = 0
 
 
-        const sql = ` 
-        INSERT INTO Review (idUsuario ,nomeItem, categoria, descricao, estrelas, fotoURL, upvotes, downvotes) 
-        VALUES (?,?,?,?,?,?,?,?)` 
+        const sql = `
+            INSERT INTO Review (
+                idUsuario, nomeItem, categoria, descricao,
+                estrelas, fotoURL, fotoPublicId, upvotes, downvotes
+            )
+            VALUES (?,?,?,?,?,?,?,?,?)
+        `;
 
         const resultado = await consultar(sql, [
             idUsuario,
@@ -321,10 +365,10 @@ app.post('/api/avaliacoes', upload.single('imagem'), async (req, res) => {
             descricao.trim(),
             Number(estrelas),
             fotoURL,
-            Number(upvotes),
-            Number(downvotes)
-
-            ])
+            fotoPublicId,
+            upvotes,
+            downvotes
+        ]);
         res.json({
             mensagem: 'Cadastro Realizado!',
             id: resultado.insertId
@@ -334,6 +378,13 @@ app.post('/api/avaliacoes', upload.single('imagem'), async (req, res) => {
             return res.status(500).json({erro: 'Erro ao salvar avaliação'})
         }
 })
+
+app.use((erro, req, res, next) => {
+    if (erro instanceof multer.MulterError) {
+        return res.status(400).json({ erro: "Imagem muito grande (máximo 2 MB)." });
+    }
+    next(erro);
+}); // aviso de erro pra caso a imagem não de
 
 // BUSCAR AVALIAÇÕES
 app.get("/api/avaliacoes", async (req, res) => {
@@ -373,33 +424,6 @@ app.post("/api/logoutADM", (req, res) => {
     res.clearCookie("acess_tokenADM", opcoesCookies);
     res.json ({message: "Admin saiu da conta"})
 })  
-
-//chat bot
-app.post("/api/chat", async (req, res) => {
-    try {
-        const { mensagem } = req.body;
-        
-        if (mensagem.length > 666) {
-            return res.status(400).json({ erro: "Mensagem muito longa" });
-        }
-        const respostaPy = await fetch("http://127.0.0.1:5001/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mensagem }),
-            signal: AbortSignal.timeout(10000)
-        });
-        const resultado = await respostaPy.json();
-        if (!respostaPy.ok) {
-            return res.status(respostaPy.status).json(resultado);
-        }
-        res.json(resultado);
-    } catch (erro) {
-        console.log(erro);
-        res.status(500).json({
-            erro: "Erro de comunicação com o Python"
-        });
-    }
-});
 
 //ADM
 app.post('/api/admin', async (req, res) =>{
@@ -481,7 +505,53 @@ app.get("/api/usuarios", requerAdmin, async (req,res) => {
     }
 })
 
+app.delete("/api/deletarAvaliacao/:id", requerLogin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const avaliacao = await consultar(
+            "SELECT fotoPublicId FROM Review WHERE id = ? AND idUsuario = ?",
+            [id, req.idUsuario]
+        );
+        if (avaliacao.length === 0) {
+            return res.status(404).json({
+                erro: "Avaliação não encontrada"
+            });
+        }
+        await consultar(
+            "DELETE FROM Votos WHERE idReview = ?",
+            [id]
+        );
+        const resultado = await consultar(
+            "DELETE FROM Review WHERE id = ? AND idUsuario = ?",
+            [id, req.idUsuario]
+        );
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                erro: "Avaliação não encontrada"
+            });
+        }
+        if (avaliacao[0].fotoPublicId) {
+            try {
+                const imagem = await cloudinary.uploader.destroy(
+                    avaliacao[0].fotoPublicId
+                );
 
+                console.log("Cloudinary:", imagem.result);
+            } catch (erroCloudinary) {
+                console.error("Erro ao excluir imagem:", erroCloudinary);
+            }
+        }
+        res.json({
+            mensagem: "Avaliação excluída!"
+        });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({
+            erro: "Erro ao excluir avaliação"
+        });
+    }
+});
+//CONSULTAS DO ADM
 app.get("/api/usuariosID", requerAdmin, async (req,res) => {
     try {
         const usuarios = await consultar(
@@ -559,7 +629,7 @@ app.get("/api/graficos", requerLogin, async (req, res) => {
     try {
         const [Review] = await db.execute(`
             SELECT nomeItem, categoria, estrelas FROM Review`)
-            const resposta = await fetch ("http://127.0.0.1:5001/graficos", {
+            const resposta = await fetch(`${process.env.PYTHON_URL}/graficos`, {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({Review})
@@ -576,6 +646,33 @@ app.get("/api/graficos", requerLogin, async (req, res) => {
         res.status(500).json({erro: "Erro de comunicação com o Python"})
     }
 })
+
+//chat bot
+app.post("/api/chat", async (req, res) => {
+    try {
+        const { mensagem } = req.body;
+        
+        if (mensagem.length > 666) {
+            return res.status(400).json({ erro: "Mensagem muito longa" });
+        }
+        const respostaPy = await fetch(`${process.env.PYTHON_URL}/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mensagem }),
+            signal: AbortSignal.timeout(10000)
+        });
+        const resultado = await respostaPy.json();
+        if (!respostaPy.ok) {
+            return res.status(respostaPy.status).json(resultado);
+        }
+        res.json(resultado);
+    } catch (erro) {
+        console.log(erro);
+        res.status(500).json({
+            erro: "Erro de comunicação com o Python"
+        });
+    }
+});
 
 app.get("/api/perfil", requerLogin, async (req, res) => {
     try{
@@ -649,7 +746,7 @@ app.get("/api/alterarFoto", requerLogin, async (req, res) => {
 //funçoes fofos
 async function buscarUsuarioID(id) {
     const resultado = await consultar(
-        "SELECT * FROM Usuario WHERE id = ?",
+        "SELECT id, nome, email, avatar FROM Usuario WHERE id = ?",
         [id]
     );
     return resultado[0];
@@ -658,7 +755,7 @@ async function buscarUsuarioID(id) {
 //funçoes fofos
 async function buscarADMID(id) {
     const resultado = await consultar(
-        "SELECT * FROM ADM WHERE id = ?",
+        "SELECT id, email FROM ADM WHERE id = ?",
         [id]
     );
     return resultado[0];
@@ -700,7 +797,10 @@ function requerAdmin(req, res, next) {
 }
 
 
-//Socorro, deixe isso por ultimooooo
-app.listen(3000, () =>{
-    console.log('conectado na porta 3000 com sucesso')
+
+//Deixe isso por ultimooooo
+criarBanco()
+.then(() => app.listen(process.env.PORT || 3000, "0.0.0.0", () => {console.log("Servidor Rodando")}))
+.catch((erro) => {console.log(erro)
+    process.exit(1)
 })
