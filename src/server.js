@@ -24,16 +24,17 @@ const upload = multer({
 });
 
 const TEMPO_COOKIE = 60 * 24 * 30
-
+const ssl = process.env.DB_SSL_CA ? {ca: process.env.DB_SSL_CA.replace(/\\n/g, "\n"), rejectUnauthorized: true} : {rejectUnauthorized: true}
 const dbConfig = {
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
-    port: process.env.DB_PORT,
+    port: Number(process.env.DB_PORT),
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    ssl: {
-        ca: process.env.DB_CA_CERT,
-        rejectUnauthorized: true}
+    ssl: ssl,
+    waitForConnections: true,
+    connectionLimit: 5,
+    queueLimit: 0
 }
 
 const db = mysql.createPool(dbConfig);
