@@ -37,11 +37,6 @@ async function carregarAvaliacoes() {
         if (!resposta.ok) {
             throw new Error("Erro ao carregar avaliações");
         }
-
-        if (avaliacoes.length === 0) {
-            BaseAvaliacoes.innerHTML = "<p> class='nadaAvaliado'>Nenhuma Avaliação Publicada Ainda.</p>";
-            return;
-        }
         else{
             BaseAvaliacoes.innerHTML = ""
         }
