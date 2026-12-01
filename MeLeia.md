@@ -34,7 +34,7 @@ pip install Flask python-dotenv matplotlib pandas scikit-learn
 
 
 -SENHA do adm :()
--- senha = JLGMadmin321Critical
+-- senha =  
 -- email = CriticalReviewADM@gmail.com
 
 FIM DOS AVISOS DO GUSTAVO

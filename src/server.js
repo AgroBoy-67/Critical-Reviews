@@ -639,8 +639,15 @@ app.get("/api/graficos", requerLogin, async (req, res) => {
                 body: JSON.stringify({Review})
             })
             if (!resposta.ok) {
-                throw new Error ("Não foi possível gerar os gráficos")
+                const erroPython = await resposta.text();
+
+                console.error("Erro retornado pelo Python:", resposta.status, erroPython);
+
+                throw new Error("Falha ao gerar gráficos no Python");
             }
+
+            console.log("Status Python:", resposta.status);
+            console.log("Tipo de resposta:", resposta.headers.get("content-type"));
             const imagem = Buffer.from(await resposta.arrayBuffer())
             res.setHeader("Content-Type", "image/png")
             res.setHeader("Content-Disposition", "inline; filename = graficos.png")
