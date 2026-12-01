@@ -30,7 +30,10 @@ const dbConfig = {
     user: process.env.DB_USER,
     port: process.env.DB_PORT,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+    ssl: {
+        ca: process.env.DB_CA_CERT,
+        rejectUnauthorized: true}
 }
 
 const db = mysql.createPool(dbConfig);
