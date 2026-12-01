@@ -342,8 +342,8 @@ app.post('/api/avaliacoes', requerLogin, upload.single('imagem'), async (req, re
             return res.status(400).json({erro: 'Máximo de 200 caracteres já preechidos para a descrição'})
         }
 
-        if(nomeItem.trim().length > 20){
-            return res.status(400).json({erro: 'Máximo de 20 caracteres já preechidos para o nome do item'})
+        if(nomeItem.trim().length > 12){
+            return res.status(400).json({erro: 'Máximo de 12 caracteres já preechidos para o nome do item'})
         }
 
 
@@ -639,10 +639,6 @@ app.get("/api/graficos", requerLogin, async (req, res) => {
                 body: JSON.stringify({Review})
             })
             if (!resposta.ok) {
-                const erroPython = await resposta.text();
-
-                console.error("Erro retornado pelo Python:", resposta.status, erroPython);
-
                 throw new Error("Falha ao gerar gráficos no Python");
             }
 
@@ -662,23 +658,36 @@ app.get("/api/graficos", requerLogin, async (req, res) => {
 app.post("/api/chat", async (req, res) => {
     try {
         const { mensagem } = req.body;
-        
-        if (mensagem.length > 666) {
-            return res.status(400).json({ erro: "Mensagem muito longa" });
-        }
+
         const respostaPy = await fetch(`${process.env.PYTHON_URL}/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ mensagem }),
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(30000)
         });
-        const resultado = await respostaPy.json();
+
+        const texto = await respostaPy.text();
+
+        console.log("Status Python:", respostaPy.status);
+        console.log("Resposta Python:", texto);
+
+        let resultado;
+
+        try {
+            resultado = JSON.parse(texto);
+        } catch {
+            throw new Error("Python não retornou um JSON válido: " + texto);
+        }
+
         if (!respostaPy.ok) {
             return res.status(respostaPy.status).json(resultado);
         }
+
         res.json(resultado);
+
     } catch (erro) {
-        console.log(erro);
+        console.error("Erro na comunicação:", erro);
+
         res.status(500).json({
             erro: "Erro de comunicação com o Python"
         });
