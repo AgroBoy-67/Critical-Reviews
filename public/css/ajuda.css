@@ -50,7 +50,7 @@
     gap: 5px;
     background: rgb(209, 221, 232);
     color: black;
-    font-family: cursive;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     border-radius: 5px;
     margin-bottom: 10px;
 }
@@ -67,7 +67,7 @@
     font-size: 18px;
     border-radius: 15px;
     border: black solid 4px;
-    font-family: cursive;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     width: 80%;
     transition: 1s;
 }
@@ -82,7 +82,7 @@
     width: 15%;
     background-color: rgb(5, 5, 109);
     color: white;
-    font-family: cursive;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     font-size: 18px;
     border: none;
     border-radius: 15px;
@@ -126,7 +126,7 @@
         gap: 9px;
         background: rgb(209, 221, 232);
         color: black;
-        font-family: cursive;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
         border-radius: 5px;
         margin-bottom: 10px;
     }
@@ -160,7 +160,7 @@
         font-size: 13px;
         border-radius: 15px;
         border: black solid 4px;
-        font-family: cursive;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
         width: 60%;
         transition: 1s;
     }
@@ -171,7 +171,7 @@
         width: 30%;
         background-color: rgb(5, 5, 109);
         color: white;
-        font-family: cursive;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
         font-size: 13px;
         border: none;
         border-radius: 15px;

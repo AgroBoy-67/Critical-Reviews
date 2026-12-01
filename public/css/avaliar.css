@@ -17,7 +17,7 @@
     padding: 1%;
     background:linear-gradient(to right, rgb(1, 1, 48), rgb(3, 3, 50), rgb(0, 0, 47));
     color: white;
-    font-family: cursive;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     display: grid;
     grid-template-columns: 1fr 3fr;
     gap: 1%;
@@ -85,7 +85,7 @@
     border: black 2px solid;
     color: white;
     transition: 1s;
-    font-family: cursive;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
 }
 
 .input-box input:focus, select:focus, textarea:focus {
@@ -152,7 +152,7 @@
         padding: 1%;
         background:linear-gradient(to right, rgb(1, 1, 48), rgb(3, 3, 50), rgb(0, 0, 47));
         color: white;
-        font-family: cursive;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
         display: flex;
         flex-direction: column;
         gap: 1%;
@@ -187,7 +187,7 @@
         border: black 2px solid;
         color: white;
         transition: 1s;
-        font-family: cursive;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     }
 
     .tituloEstrela {
