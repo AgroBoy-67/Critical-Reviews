@@ -342,8 +342,8 @@ app.post('/api/avaliacoes', requerLogin, upload.single('imagem'), async (req, re
             return res.status(400).json({erro: 'Máximo de 200 caracteres já preechidos para a descrição'})
         }
 
-        if(nomeItem.trim().length > 12){
-            return res.status(400).json({erro: 'Máximo de 12 caracteres já preechidos para o nome do item'})
+        if(nomeItem.trim().length > 14){
+            return res.status(400).json({erro: 'Máximo de 15 caracteres já preechidos para o nome do item'})
         }
 
 
